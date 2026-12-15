@@ -92,3 +92,8 @@ powershell.exe -NoProfile -STA -File .\tests\Run.ps1 -Mode Performance
 需要在副屏验证开本、翻页和保存时，用 `powershell.exe -NoProfile -STA -File .\tests\Run.ps1 -Mode Display -Display 2`。该模式加载 `release` 中的 EXE，在 Windows 的 2 号屏上用临时数据运行，检查窗口位置、焦点和鼠标穿透。若屏幕不可用，测试会停止。这个选项只影响测试工具。
 
 文件结构、校验和兼容范围见 [格式与验证](格式与验证.md)。实际软件会露出窗口后面的桌面或其他应用。
+
+## 贡献者
+
+- [G100wasd](https://github.com/G100wasd) 提出日记本的使用场景，确定视觉设计、翻页交互和文件格式需求，并提供封面与试用反馈。
+- [Codex](https://github.com/codex)（OpenAI 编程助手）根据这些需求编写了应用代码，实现日历、编辑器、翻页动画和日记存储，并完成自动化测试与打包。
