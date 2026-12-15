@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <StartupObject>DayJournal.Bootstrap</StartupObject>
+    <OutputPath>bin\$(Configuration)\Desktop\</OutputPath>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <Product>Day Journal</Product>
+    <AssemblyTitle>Day Journal · 日记本</AssemblyTitle>
+    <Description>本地日记本</Description>
+    <ApplicationIcon>Assets\DayJournal.ico</ApplicationIcon>
+    <UseWPF>true</UseWPF>
+    <UseAppHost>false</UseAppHost>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <RootNamespace>DayJournal</RootNamespace>
+    <AssemblyName>DayJournal</AssemblyName>
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <DebugType>embedded</DebugType>
+    <PathMap>$(MSBuildProjectDirectory)=/_/src</PathMap>
+    <Deterministic>true</Deterministic>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\Cover.png" LogicalName="DayJournal.Assets.Cover.png" />
+    <EmbeddedResource Include="..\LICENSE" LogicalName="DayJournal.LICENSE" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+</Project>

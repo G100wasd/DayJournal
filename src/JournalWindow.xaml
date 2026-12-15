@@ -1,0 +1,294 @@
+<Window x:Class="DayJournal.JournalWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:DayJournal.Design"
+        Title="Day Journal  ·  日记本" WindowStyle="None" ResizeMode="CanResize"
+        WindowStartupLocation="CenterScreen" Width="1320" Height="833" MinWidth="850" MinHeight="537"
+        AllowsTransparency="True" Background="Transparent" FontFamily="{x:Static local:JournalFonts.Standard}" Foreground="#262622"
+        FontSize="15" AllowDrop="True" UseLayoutRounding="False">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/DayJournal;component/Design/Theme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="{x:Type ScrollBar}">
+                <Setter Property="Width" Value="7"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ScrollBar">
+                            <Grid Background="Transparent">
+                                <Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical">
+                                    <Track.DecreaseRepeatButton>
+                                        <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0"/>
+                                    </Track.DecreaseRepeatButton>
+                                    <Track.Thumb>
+                                        <Thumb>
+                                            <Thumb.Template>
+                                                <ControlTemplate TargetType="Thumb">
+                                                    <Border Margin="1" Background="#5B928F81" CornerRadius="3"/>
+                                                </ControlTemplate>
+                                            </Thumb.Template>
+                                        </Thumb>
+                                    </Track.Thumb>
+                                    <Track.IncreaseRepeatButton>
+                                        <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0"/>
+                                    </Track.IncreaseRepeatButton>
+                                </Track>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid x:Name="Frame">
+        <Viewbox x:Name="PageBox" Margin="21,15,21,14" Stretch="Uniform">
+            <Grid x:Name="Scene" Width="1240" Height="780">
+                <Canvas x:Name="Spread" Width="1240" Height="780" Opacity="0">
+                    <local:SpreadArt x:Name="PaperSurface" Width="1240" Height="780"/>
+
+                    <!-- Left folio / local Gregorian calendar -->
+                    <Canvas x:Name="Calendar" Canvas.Left="83" Canvas.Top="60" Width="487" Height="377">
+                        <Button Canvas.Top="-2" Height="43" x:Name="PickMonth" Style="{StaticResource Action}"
+                                Padding="6,0" ToolTip="选择年份和月份" AutomationProperties.Name="选择年月">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="MonthTitle" FontSize="25" VerticalAlignment="Center"/>
+                                <Viewbox Width="18" Margin="9,3,0,0">
+                                    <Path Style="{StaticResource Glyph}" StrokeThickness="2" Data="{StaticResource Down}"/>
+                                </Viewbox>
+                            </StackPanel>
+                        </Button>
+                        <StackPanel Canvas.Right="0" Canvas.Top="2" Orientation="Horizontal">
+                            <Button Style="{StaticResource Subtle}" x:Name="TodayButton" Content="今天" Margin="0,0,11,0"
+                                    FontSize="14" ToolTip="翻回今天   Ctrl + T"/>
+                            <Button Style="{StaticResource Icon}" x:Name="MonthBefore" ToolTip="上个月" AutomationProperties.Name="上个月">
+                                <Viewbox Width="20"><Path Style="{StaticResource Glyph}" Data="{StaticResource Left}" StrokeThickness="2"/></Viewbox>
+                            </Button>
+                            <Button Style="{StaticResource Icon}" x:Name="MonthAfter" Margin="5,0,0,0" ToolTip="下个月" AutomationProperties.Name="下个月">
+                                <Viewbox Width="20"><Path Style="{StaticResource Glyph}" Data="{StaticResource Right}" StrokeThickness="2"/></Viewbox>
+                            </Button>
+                            <Border Background="#D5D4CD" Width="1" Height="17" Margin="10,0"/>
+                            <Button Style="{StaticResource Icon}" x:Name="BookButton" ToolTip="日记本菜单 · 搜索、文件与书写偏好   F10"
+                                    AutomationProperties.Name="日记本菜单">
+                                <StackPanel Orientation="Horizontal" IsHitTestVisible="False">
+                                    <Ellipse Width="3.6" Height="3.6" Fill="{StaticResource Black}"/>
+                                    <Ellipse Width="3.6" Height="3.6" Margin="3.8,0" Fill="{StaticResource Black}"/>
+                                    <Ellipse Width="3.6" Height="3.6" Fill="{StaticResource Black}"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <UniformGrid Columns="7" Rows="1" Canvas.Top="57" Width="487" Height="30">
+                            <TextBlock Text="一" Style="{StaticResource DayOfWeek}"/>
+                            <TextBlock Text="二" Style="{StaticResource DayOfWeek}"/>
+                            <TextBlock Text="三" Style="{StaticResource DayOfWeek}"/>
+                            <TextBlock Text="四" Style="{StaticResource DayOfWeek}"/>
+                            <TextBlock Text="五" Style="{StaticResource DayOfWeek}"/>
+                            <TextBlock Text="六" Style="{StaticResource DayOfWeek}"/>
+                            <TextBlock Text="日" Style="{StaticResource DayOfWeek}"/>
+                        </UniformGrid>
+                        <Border Background="#DBD9CF" Canvas.Top="96" Width="487" Height="1"/>
+                        <UniformGrid x:Name="Dates" Width="487" Height="268" Canvas.Top="104" Columns="7"/>
+                    </Canvas>
+                    <Line X1="88" Y1="455" X2="563" Y2="455" Stroke="#C7C5BA" StrokeThickness="1.1" StrokeDashArray="4,4"/>
+
+                    <!-- Each photo is bound only to this page. -->
+                    <Grid Canvas.Left="88" Canvas.Top="478" Width="475" Height="41">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Viewbox Width="22" Height="22">
+                                <Path Style="{StaticResource Glyph}" Stroke="{StaticResource Black}" Data="{StaticResource Photo}"/>
+                            </Viewbox>
+                            <TextBlock Text="照片" FontWeight="SemiBold" FontSize="19" Margin="10,0,0,0"/>
+                            <TextBlock x:Name="PhotoCount" VerticalAlignment="Center" Foreground="{StaticResource Muted}"
+                                       Margin="10,2,0,0" FontSize="16"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <StackPanel x:Name="GalleryNav" Visibility="Collapsed" Orientation="Horizontal" Margin="0,0,12,0">
+                                <Button x:Name="BackPhotos" Style="{StaticResource Icon}" AutomationProperties.Name="上一组照片">
+                                    <Viewbox Width="17"><Path Style="{StaticResource Glyph}" Data="{StaticResource Left}"/></Viewbox>
+                                </Button>
+                                <TextBlock x:Name="PhotoPage" Foreground="{StaticResource Muted}" VerticalAlignment="Center" FontSize="15"/>
+                                <Button x:Name="NextPhotos" Style="{StaticResource Icon}" AutomationProperties.Name="下一组照片">
+                                    <Viewbox Width="17"><Path Style="{StaticResource Glyph}" Data="{StaticResource Right}"/></Viewbox>
+                                </Button>
+                            </StackPanel>
+                            <Button Style="{StaticResource Subtle}" x:Name="ChooseImage" ToolTip="添加本机图片   Ctrl + P" Padding="9,4,12,4">
+                                <StackPanel Orientation="Horizontal">
+                                    <Viewbox Width="16" Margin="0,0,5,0">
+                                        <Path Style="{StaticResource Glyph}" Data="{StaticResource Plus}" StrokeThickness="2"/>
+                                    </Viewbox>
+                                    <TextBlock Text="添加" FontSize="14"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                    <Grid x:Name="Gallery" Width="493" Height="188" Canvas.Left="79" Canvas.Top="527">
+                        <Button x:Name="EmptyPhoto" Style="{StaticResource Flat}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                ToolTip="点击添加照片，也可以拖入文件或粘贴截图" AutomationProperties.Name="添加照片">
+                            <StackPanel Orientation="Horizontal" Margin="0,-1,16,0">
+                                <local:EmptyArt Width="169" Height="138" Margin="0,0,18,0"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="贴一张照片" Foreground="#4B4A44" FontSize="17.5" FontWeight="SemiBold"/>
+                                    <TextBlock Text="拖入图片或按 Ctrl + V 粘贴" Foreground="{StaticResource Muted}"
+                                               Margin="0,10,0,0" FontSize="14.3"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Button>
+                        <UniformGrid Rows="1" Columns="3" x:Name="Cards" Visibility="Collapsed"/>
+                    </Grid>
+
+                    <!-- Right folio / timestamp of the actual save, independent of PageDate -->
+                    <StackPanel Canvas.Left="677" Canvas.Top="55" Orientation="Horizontal" x:Name="Stamp">
+                        <Path Stroke="#5B5B53" StrokeThickness="1.9" Data="M9,1 H1 V40 H9" VerticalAlignment="Center" Margin="0,3,0,0"/>
+                        <TextBlock x:Name="TimeLabel" FontSize="46" Margin="10,0,10,0" VerticalAlignment="Center"/>
+                        <Path Stroke="#5B5B53" StrokeThickness="1.9" Data="M0,1 H8 V40 H0" VerticalAlignment="Center" Margin="0,3,0,0"/>
+                        <StackPanel Margin="21,2,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="StampDate" FontSize="19"/>
+                            <TextBlock x:Name="StampYear" FontSize="14" Margin="0,2,0,0" Foreground="{StaticResource Muted}"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <Button x:Name="StateButton" Canvas.Right="208" Canvas.Top="67" Style="{StaticResource Action}" Padding="8,6"
+                            FontSize="13.6" Foreground="{StaticResource Muted}" ToolTip="保存   Ctrl + S"/>
+                    <Border Canvas.Left="678" Canvas.Top="135" Width="471" Height="1.35" Background="#CCCAC0"/>
+                    <Grid x:Name="Writing" Canvas.Left="678" Canvas.Top="145" Width="483" Height="504">
+                        <local:Ruling x:Name="Lines" Width="471" HorizontalAlignment="Left" IsHitTestVisible="False"/>
+                        <TextBlock x:Name="Hint" Foreground="#98978E" FontSize="22"
+                                   Text="写下此刻的想法…" IsHitTestVisible="False" LineHeight="36" LineStackingStrategy="BlockLineHeight"/>
+                        <TextBox x:Name="Editor" FontSize="22"
+                                 TextBlock.LineHeight="36" TextBlock.LineStackingStrategy="BlockLineHeight"
+                                 TextWrapping="Wrap" AcceptsReturn="True" AcceptsTab="False" Padding="0" BorderThickness="0"
+                                 HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Background="Transparent"
+                                 FocusVisualStyle="{x:Null}" VerticalContentAlignment="Top" HorizontalContentAlignment="Stretch"
+                                 BorderBrush="Transparent" SelectionBrush="#F2BD36" SelectionOpacity=".56" CaretBrush="#282723"
+                                 Foreground="#282823" UndoLimit="150" SpellCheck.IsEnabled="False" AllowDrop="False"
+                                 AutomationProperties.Name="日记正文">
+                            <TextBox.Template>
+                                <ControlTemplate TargetType="TextBox">
+                                    <Border Background="{TemplateBinding Background}">
+                                        <ScrollViewer x:Name="PART_ContentHost" Padding="0,0,7,0" BorderThickness="0" Focusable="False"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </TextBox.Template>
+                        </TextBox>
+                    </Grid>
+                    <Border Canvas.Left="678" Canvas.Top="665" Width="471" Height="1.2" Background="#CECCC2"/>
+                    <StackPanel Canvas.Left="664" Canvas.Top="678" Orientation="Horizontal" Height="42">
+                        <Button Style="{StaticResource Icon}" x:Name="DayBefore" ToolTip="前一天   Alt + ←" AutomationProperties.Name="前一天">
+                            <Viewbox Width="19"><Path Style="{StaticResource Glyph}" Data="{StaticResource Left}" StrokeThickness="2.2"/></Viewbox>
+                        </Button>
+                        <Button x:Name="PageDate" Style="{StaticResource Action}" Padding="8,6" ToolTip="日记归属日期 · 点击在左侧定位">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="18" Margin="0,1,8,0">
+                                    <Path Style="{StaticResource Glyph}" Data="{StaticResource Calendar}" StrokeThickness="1.8"/>
+                                </Viewbox>
+                                <TextBlock x:Name="DayLabel" FontSize="16"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource Icon}" x:Name="DayAfter" ToolTip="后一天   Alt + →" AutomationProperties.Name="后一天">
+                            <Viewbox Width="19"><Path Style="{StaticResource Glyph}" Data="{StaticResource Right}" StrokeThickness="2.2"/></Viewbox>
+                        </Button>
+                    </StackPanel>
+                    <TextBlock x:Name="Characters" Canvas.Right="92" Canvas.Top="688" Foreground="{StaticResource Muted}" FontSize="14.5"/>
+                </Canvas>
+                <Thumb x:Name="ResizeGrip" Width="35" Height="34" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                       Opacity="{Binding Opacity,ElementName=Spread}"
+                       Margin="0,0,11,20" Cursor="SizeNWSE" ToolTip="拖动调整大小" AutomationProperties.Name="调整日记本大小">
+                    <Thumb.Template>
+                        <ControlTemplate TargetType="Thumb">
+                            <Border Background="Transparent">
+                                <Path Stroke="#BBAD9F82" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      Data="M11,27 L27,11 M18,27 L27,18"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Thumb.Template>
+                </Thumb>
+                <Canvas x:Name="Motion" Width="1240" Height="780" IsHitTestVisible="False" Visibility="Collapsed"/>
+                <!-- A stationary slot masks both moving bookmarks at the edge of the cover.
+                     They live outside Spread so no texture or turning leaf can capture them. -->
+                <Grid HorizontalAlignment="Left" VerticalAlignment="Top" Margin="1045,13,0,0"
+                      ClipToBounds="True" Opacity="{Binding Opacity,ElementName=Spread}">
+                    <StackPanel x:Name="Bookmarks" Orientation="Horizontal" Height="86">
+                        <Button x:Name="Ribbon" Style="{StaticResource Bookmark}" ToolTip="保存日记   Ctrl + S"
+                                AutomationProperties.Name="保存日记">
+                            <Viewbox Width="21" Height="21">
+                                <Path Style="{StaticResource Glyph}" Data="{StaticResource Disk}" StrokeThickness="1.85"/>
+                            </Viewbox>
+                        </Button>
+                        <Button x:Name="CloseButton" Style="{StaticResource Bookmark}" Margin="16,0,0,0"
+                                ToolTip="保存并关闭   Alt + F4" AutomationProperties.Name="保存并关闭日记本">
+                            <Viewbox Width="24" Height="24">
+                                <Path Style="{StaticResource Glyph}" Data="{StaticResource Close}" StrokeThickness="2.15"/>
+                            </Viewbox>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Viewbox>
+        <Viewbox Margin="21,15,21,14" IsHitTestVisible="False" Visibility="{Binding Visibility,ElementName=DragTarget}">
+            <Grid Width="1240" Height="780">
+                <Border x:Name="DragTarget" Background="#BA20201B" BorderBrush="#F2C038" BorderThickness="2"
+                        CornerRadius="18" Margin="35" IsHitTestVisible="False" Visibility="Collapsed">
+                    <TextBlock x:Name="DragLabel" Text="松开鼠标，添加照片" Foreground="#FFF6D3" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="24"/>
+                </Border>
+            </Grid>
+        </Viewbox>
+        <Border x:Name="Toast" Background="#F1292925" CornerRadius="8" Padding="18,10" MaxWidth="665"
+                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,45" Visibility="Collapsed" IsHitTestVisible="False">
+            <TextBlock x:Name="Notice" TextWrapping="Wrap" Foreground="#FFFAEA" TextAlignment="Center" FontSize="14.5"/>
+        </Border>
+        <Grid x:Name="Veil" Background="Transparent" Visibility="Collapsed">
+            <Viewbox Margin="21,15,21,14" IsHitTestVisible="False">
+                <Grid Width="1240" Height="780">
+                    <Border Margin="5,8,5,18" CornerRadius="32" Background="#9520201D"/>
+                </Grid>
+            </Viewbox>
+            <Border Width="{Binding ActualWidth,ElementName=Dialog}" Height="{Binding ActualHeight,ElementName=Dialog}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="15" Background="#8F131311" IsHitTestVisible="False">
+                <Border.Effect><DropShadowEffect BlurRadius="23" ShadowDepth="8" Direction="270" Opacity=".5"/></Border.Effect>
+            </Border>
+            <Border x:Name="Dialog" CornerRadius="15" Background="{StaticResource Paper}" Padding="26,21,26,25" HorizontalAlignment="Center"
+                    VerticalAlignment="Center" Width="440" KeyboardNavigation.TabNavigation="Cycle">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,17">
+                        <Button DockPanel.Dock="Right" x:Name="DialogClose" Style="{StaticResource Icon}" ToolTip="关闭   Esc" AutomationProperties.Name="关闭对话框">
+                            <Viewbox Width="19"><Path Style="{StaticResource Glyph}" Data="{StaticResource Close}"/></Viewbox>
+                        </Button>
+                        <TextBlock x:Name="DialogTitle" FontSize="21" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    </DockPanel>
+                    <ScrollViewer x:Name="DialogScroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                                  Padding="0" Focusable="False">
+                        <StackPanel x:Name="DialogBody" Margin="0,0,1,0"/>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+        </Grid>
+        <Viewbox Margin="21,15,21,14" Visibility="{Binding Visibility,ElementName=Lightbox}">
+            <Grid x:Name="Lightbox" Width="1240" Height="780" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="70"/><RowDefinition/><RowDefinition Height="92"/>
+                </Grid.RowDefinitions>
+                <Border Grid.RowSpan="3" Margin="5,8,5,18" Background="#FA171715" CornerRadius="32"/>
+                <Button x:Name="LightClose" Style="{StaticResource DarkIcon}" HorizontalAlignment="Right" Margin="0,0,20,0"
+                        ToolTip="关闭   Esc" AutomationProperties.Name="关闭大图">
+                    <Path Style="{StaticResource Glyph}" Data="{StaticResource Close}"/>
+                </Button>
+                <TextBlock x:Name="PictureInfo" Foreground="#F8F6EF" FontSize="15.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Image Grid.Row="1" x:Name="FullImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Margin="84,0"/>
+                <Button Grid.Row="1" x:Name="PrevImage" Style="{StaticResource DarkIcon}" HorizontalAlignment="Left" Margin="20,0,0,0"
+                        Height="56" ToolTip="上一张   ←" AutomationProperties.Name="上一张">
+                    <Path Style="{StaticResource Glyph}" Data="{StaticResource Left}"/>
+                </Button>
+                <Button Grid.Row="1" x:Name="NextImage" Style="{StaticResource DarkIcon}" HorizontalAlignment="Right" Margin="0,0,20,0"
+                        Height="56" ToolTip="下一张   →" AutomationProperties.Name="下一张">
+                    <Path Style="{StaticResource Glyph}" Data="{StaticResource Right}"/>
+                </Button>
+                <Button Grid.Row="2" x:Name="RemoveImage" Style="{StaticResource TitleAction}" HorizontalAlignment="Center" Height="39">
+                    <StackPanel Orientation="Horizontal">
+                        <Viewbox Width="18" Margin="0,0,8,0"><Path Style="{StaticResource Glyph}" Data="{StaticResource Trash}"/></Viewbox>
+                        <TextBlock Text="从日记移除" FontSize="14" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Viewbox>
+    </Grid>
+</Window>
